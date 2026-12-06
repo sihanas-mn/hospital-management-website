@@ -6,6 +6,7 @@ $appointmentDetails = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reference_number'])) {
     $reference = sanitizeInput($_POST['reference_number']);
+    $email = sanitizeInput($_POST['email'] ?? '');
     $decoded = decodeReferenceNumber($reference);
     
     if ($decoded) {
@@ -34,15 +35,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reference_number'])) 
             JOIN appointment_patient ap ON a.id = ap.appointment_id
             LEFT JOIN appointment_receptionist ar ON a.id = ar.appointment_id
             LEFT JOIN receptionist r ON ar.receptionist_id = r.id
-            WHERE p.id = ? AND d.id = ? AND ap.tokenNo = ? AND ad.id = ?
+            WHERE p.id = ? AND d.id = ? AND ap.tokenNo = ? AND ad.id = ? AND p.email = ?
         ";
         
         $stmt = $conn->prepare($query);
-        $stmt->bind_param("iiii", 
+        $stmt->bind_param("iiiis", 
             $decoded['patient_id'],
             $decoded['doctor_id'],
             $decoded['token_no'],
-            $decoded['appointment_doctor_id']
+            $decoded['appointment_doctor_id'],
+            $email
         );
         
         $stmt->execute();
@@ -665,6 +667,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['reference_number'])) 
                             <i class="fas fa-info-circle"></i> 
                             Format: REF-0000-0000-000-0000
                         </small>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">
+                            <i class="fas fa-envelope"></i> Email Address
+                        </label>
+                        <input type="email" id="email" name="email" class="form-control" required
+                               placeholder="Enter the email used when booking">
                     </div>
                     <button type="submit" class="btn" style="width: 100%;">
                         <i class="fas fa-search"></i> Check Status
